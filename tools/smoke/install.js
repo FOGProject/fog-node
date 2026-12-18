@@ -74,7 +74,7 @@ async function dropDatabase() {
     throw new Error(`Refusing to drop "${dbName}": it is the configured database.`);
   }
   const {MongoClient} = require('mongodb');
-  const client = await MongoClient.connect(`mongodb://${dbHost}:27017`, {useUnifiedTopology: true});
+  const client = await MongoClient.connect(`mongodb://${dbHost}:27017`);
   try {
     await client.db(dbName).dropDatabase();
   } finally {

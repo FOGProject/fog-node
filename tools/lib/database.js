@@ -21,16 +21,12 @@ module.exports = {
   connect: (datastore, next) => {
     let dbUri = datastore.url || datastoreUrl(datastore);
     let opts = {
-      useUnifiedTopology: true,
-      useNewUrlParser: true,
       // The driver default is 30 s. A server that answers at all is selected
       // in milliseconds, so a wrong host or port fails in 5 s instead.
       serverSelectionTimeoutMS: 5000
     };
-    MongoClient.connect(dbUri, opts, (err, client) => {
-      if (err) return next(err);
-      next(null, client);
-    });
+    // mongodb 5+ takes no callback.
+    MongoClient.connect(dbUri, opts).then((client) => next(null, client), next);
   },
   verifyConnection: (datastore, next) => {
     module.exports.connect(datastore, (err, client) => {

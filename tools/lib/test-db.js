@@ -75,7 +75,7 @@ async function prepare() {
   }
   // A wrong host or port fails in 5 s, not the driver default of 30 s, as in
   // tools/lib/database.js.
-  const client = await MongoClient.connect(test.url, {useUnifiedTopology: true, serverSelectionTimeoutMS: 5000});
+  const client = await MongoClient.connect(test.url, {serverSelectionTimeoutMS: 5000});
   try {
     await client.db(test.database).dropDatabase();
   } finally {

@@ -27,7 +27,7 @@
  * Usage: let {pem, agentId, notAfter} = await sails.helpers.agent.issue.with({row, via, by, keepCert})
  */
 const {leafInfo} = require('../../lib/agent-pki');
-const ObjectId = require('mongodb').ObjectID;
+const {ObjectId} = require('mongodb');
 
 module.exports = {
   friendlyName: 'Issue an agent certificate',
@@ -54,7 +54,8 @@ module.exports = {
       const manager = sails.getDatastore(Host.datastore).manager;
       const counter = await manager.collection('counters')
         .findOneAndUpdate({_id: 'agentId'}, {$inc: {seq: 1}}, {upsert: true, returnDocument: 'after'});
-      agentId = counter.value.seq;
+      // mongodb 6+ returns the document itself, not {value}.
+      agentId = counter.seq;
       // Set it only while the host has none, so two issues for one host agree.
       const set = await manager.collection(Host.tableName).updateOne(
         {_id: new ObjectId(host.id), $or: [{agentId: {$exists: false}}, {agentId: 0}]},
