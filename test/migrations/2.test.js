@@ -66,7 +66,7 @@ describe('Schema revision 2::', () => {
 
   before(async () => {
     const target = scratch();
-    client = await MongoClient.connect(target.url, {useUnifiedTopology: true, useNewUrlParser: true});
+    client = await MongoClient.connect(target.url);
     db = client.db(target.name);
   });
   after(async () => {

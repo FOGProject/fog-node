@@ -13,7 +13,7 @@ plugins live, and the open issues that actually relate to the rewrite. (Captured
 | fog-core | JS | Crypto libs (AES/RSA/hash/encode) — secure client comms, mirrors Zazzles. |
 | fog-base-storage | JS | Storage base library. |
 | sails-util-micro-apps | JS | **The plugin mechanism** — injects self-contained "micro-apps" (plugins) into the Sails app via a hook. |
-| sails-mongo | JS | Mongo/Waterline adapter (fog-node uses the `fogproject/sails-mongo` fork). |
+| sails-mongo | JS | Mongo/Waterline adapter (fog-node uses upstream `sails-mongo` 2.x, with the MongoDB driver forced to 7.8.0 or later; the old `fogproject/sails-mongo` fork is no longer used). |
 | SailsSocketIOClientDotNet | JS | Sails socket.io client for .NET. |
 
 ## Plugins for fog-node (each its own repo — the "one repo per plugin" plan)

@@ -1,4 +1,4 @@
-const ObjectId = require('mongodb').ObjectID;
+const {ObjectId} = require('mongodb');
 module.exports = {
   friendlyName: 'Aquire write lock',
   description: 'Sets an image into write lock mode',
@@ -24,10 +24,15 @@ module.exports = {
   fn: async function (inputs, exits) {
     let id = inputs.id;
     let db = Image.getDatastore().manager;
-    await db.collection(Image.tableName).update({_id: new ObjectId(id), writeLock: false, readers: 0}, {$set: {writeLock: true}}, async(err, image) => {
-      if (err) return exits.error(err);
-      if (!image) return exits.invalid('Image not found');
-      return exits.success(image);
-    });
+    // As aquire-read-lock: updateOne, and matchedCount 0 means the image is
+    // missing, write-locked, or has readers.
+    let result;
+    try {
+      result = await db.collection(Image.tableName).updateOne({_id: new ObjectId(id), writeLock: false, readers: 0}, {$set: {writeLock: true}});
+    } catch (err) {
+      return exits.error(err);
+    }
+    if (result.matchedCount !== 1) return exits.invalid('Image not found, or locked or in use');
+    return exits.success(result);
   }
 };

@@ -47,7 +47,7 @@ module.exports = {
     let cfg = config.getMergedSettings();
     if (target < 0) return next('Cannot migrate to schema lower than 0');
     if (target > cfg.schema) return next(`Cannot migrate to a schema greater than ${cfg.schema}`);
-    // The mongodb 3.x connect callback gives a MongoClient; each revision
+    // database.connect gives a MongoClient; each revision
     // gets its database. The client closes once, at the end.
     database.connect(conn, (err, client) => {
       if (err) return next(err);
