@@ -35,10 +35,10 @@ Read these first:
 CI (`.github/workflows/tests.yml`) runs `npm test` on Linux (Node 22 and 26)
 and on Windows (Node 22), `npx grunt prod` on Linux (Node 22 and 26),
 `npm run test:ui` plus `npm run test:ui:prod` on Linux (Node 22), and
-`npm run test:install` on Linux (Node 22 and 26), Windows, and macOS, for
-every pull request and merge-queue entry. The macOS job is not yet a required
-check. `master` takes changes only through a pull
-request and the merge queue.
+`npm run test:install` on Linux (Node 22 and 26) and Windows, for every pull
+request and merge-queue entry. `.github/workflows/macos.yml` runs
+`npm run test:install` on macOS once a week and on demand. `master` takes
+changes only through a pull request and the merge queue.
 
 ## Testing
 
