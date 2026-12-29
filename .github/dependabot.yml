@@ -34,6 +34,12 @@ updates:
         update-types:
           - minor
           - patch
+    # mongodb 8 needs Node 22.24 or later, and fog-node supports 22.13. Remove
+    # this rule in the pull request that fixes #264.
+    ignore:
+      - dependency-name: "mongodb"
+        update-types:
+          - "version-update:semver-major"
 
   - package-ecosystem: github-actions
     directory: /
