@@ -22,6 +22,18 @@ updates:
       datatables:
         patterns:
           - "datatables.net*"
+      # One weekly PR for all other minor and patch updates. A major update
+      # keeps its own PR, and so does a security update. inquirer stays out:
+      # CI does not test the installer prompts, so its PR needs a check by hand
+      # (CLAUDE.md), and that check must not hold the group.
+      minor-and-patch:
+        patterns:
+          - "*"
+        exclude-patterns:
+          - "inquirer"
+        update-types:
+          - minor
+          - patch
 
   - package-ecosystem: github-actions
     directory: /
