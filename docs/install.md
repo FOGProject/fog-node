@@ -15,7 +15,7 @@ CI runs the full test suite on Linux (Node 22 and 26) and on Windows (Node 22).
 
 | Software | Version | What fog-node uses it for |
 |---|---|---|
-| Node.js | 22 (LTS) or 26 | Runs fog-node |
+| Node.js | 22.24 or later 22.x, 24.15 or later 24.x, or 26 and later | Runs fog-node |
 | MongoDB | 7.x | The database |
 | Redis | 7.x, or a Redis-compatible server | The session store. Login fails without it, because CSRF keeps its secret in the session |
 | git | any | Gets the code (you can also download a release archive) |
@@ -25,8 +25,9 @@ MongoDB and Redis can run on the same machine as fog-node, or on another one.
 ### Linux
 
 - **Node.js:** use your distribution's package, the NodeSource repository, or
-  the installer from <https://nodejs.org>. Check the major version with
-  `node --version`.
+  the installer from <https://nodejs.org>. Check the version with
+  `node --version`. The `nodejs` package of Ubuntu 26.04 (22.22.1) and of
+  Debian 13 (20.19.2) is too old, so use one of the other two there.
 - **MongoDB:** use the MongoDB Community Server repository for your
   distribution, from <https://www.mongodb.com/docs/manual/administration/install-on-linux/>.
 - **Redis:** use your distribution's `redis` (or `valkey`) package. Enable the
@@ -286,6 +287,10 @@ Run these steps in the fog-node directory, in this order:
 3. `npm ci --legacy-peer-deps`
 4. `npm run migrate`
 5. Start fog-node.
+
+If fog-node prints that it needs a newer Node.js, update Node.js, then run
+step 3 again. It still starts on the older version, but the MongoDB driver does
+not support that version.
 
 Stop fog-node first. A new version can store a record in a new shape, and the
 old code still writes the old shape until it stops. For example, schema

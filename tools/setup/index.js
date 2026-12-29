@@ -1,3 +1,5 @@
+// First: an older Node.js stops here, before any dependency loads.
+require('../lib/node-version').require();
 // chalk 5+ is ESM-only: the chalk object is the default export.
 const chalk = require('chalk').default;
 const fs = require('fs');
