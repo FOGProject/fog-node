@@ -1,0 +1,56 @@
+name: macOS installer
+
+# The installer smoke test on macOS, the third OS that docs/install.md covers.
+# MongoDB and Redis come from Homebrew, as docs/install.md tells a Mac
+# administrator to install them.
+#
+# It runs once a week and on demand, not on each pull request. GitHub often has
+# no free macOS runner and then cancels the job, which marked the whole Tests
+# run as failed. fog-node itself behaves the same on each OS; what differs here
+# is how the prerequisites are installed.
+
+on:
+  schedule:
+    # Wednesday 09:23 UTC: after the weekly Dependabot pull requests, and off
+    # the full hour, when scheduled runs are delayed most.
+    - cron: '23 9 * * 3'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    name: installer (macOS, Node 22)
+    runs-on: macos-latest
+    # Homebrew installs take most of the run.
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install and start MongoDB and Redis
+        run: |
+          brew tap mongodb/brew
+          # Homebrew refuses a formula from a tap that is not trusted.
+          brew trust mongodb/brew
+          brew install mongodb-community@7.0 redis
+          brew services start mongodb-community@7.0
+          brew services start redis
+          for i in $(seq 1 60); do
+            nc -z 127.0.0.1 27017 && nc -z 127.0.0.1 6379 && exit 0
+            sleep 2
+          done
+          echo 'MongoDB or Redis did not start listening.'
+          exit 1
+
+      - name: Install dependencies
+        run: npm ci --legacy-peer-deps
+
+      - name: Installer smoke test
+        run: npm run test:install
