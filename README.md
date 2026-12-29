@@ -8,7 +8,8 @@ rewrite of the FOG Project server, backed by MongoDB.
 
 ## Requirements
 
-- **Node.js** — tested on Node 22 (LTS) and Node 26.
+- **Node.js** — 22.24 or later 22.x, 24.15 or later 24.x, or 26 and later.
+  CI tests Node 22 and Node 26.
 - **MongoDB** — 7.x recommended (primary datastore).
 - **Redis** — 7.x (session store). **Required**: CSRF protection stores its
   secret in the session, so login and every form submit fail without it.
