@@ -2,10 +2,10 @@ name: Tests
 
 # Runs the whole `npm test` (eslint, then the mocha suite), the browser UI
 # smoke test (`npm run test:ui`), and the installer smoke test
-# (`npm run test:install`) on every pull request and on every
-# merge-queue entry. The `master` ruleset requires the
-# job names below, so renaming a job means editing that ruleset in the same
-# change, or every pull request waits for a check that never reports.
+# (`npm run test:install`) on every pull request, and on every merge-queue
+# entry that differs from what the pull request tested. The `master` ruleset
+# requires the job names below, so renaming a job means editing that ruleset in
+# the same change, or every pull request waits for a check that never reports.
 #
 # The logic lives here, not in a reusable workflow in FOGProject/fog-workflows.
 # fogproject uses fog-workflows because several long-lived branches each carry
@@ -13,8 +13,8 @@ name: Tests
 # add a cross-repo edit to every CI change and give nothing back. Move the
 # logic when a second long-lived branch appears.
 #
-# No push trigger: nothing here needs to run after the merge, and the merge
-# queue already ran the suite on the exact tree that lands.
+# No push trigger: nothing here needs to run after the merge, and the suite
+# already ran on the exact tree that lands, in the pull request or in the queue.
 
 on:
   pull_request:
@@ -28,7 +28,35 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # The merge queue does not test the same files twice. When nothing else merged
+  # since the run of the pull request, `skip` is true in the queue and the tests
+  # do not run again. GitHub counts a skipped required check as passed, so the
+  # condition has !cancelled(): when this job fails, everything runs.
+  tested:
+    name: tested
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+    outputs:
+      skip: ${{ steps.tested.outputs.skip }}
+    steps:
+      - id: tested
+        uses: FOGProject/fog-workflows/.github/actions/tested-tree@main
+        with:
+          jobs: |
+            tests (Node 22)
+            tests (Node 26)
+            ui smoke (Node 22)
+            tests (Windows, Node 22)
+
+  # A skipped matrix job does not fill in its name, and its required check then
+  # never reports. So this one starts, and its steps do nothing.
   test:
+    needs: tested
+    if: ${{ !cancelled() }}
     name: tests (Node ${{ matrix.node }})
     runs-on: ubuntu-latest
     # A required check. Without a limit, a hung step holds every pull request
@@ -60,8 +88,10 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
+        if: needs.tested.outputs.skip != 'true'
 
       - uses: actions/setup-node@v7
+        if: needs.tested.outputs.skip != 'true'
         with:
           node-version: ${{ matrix.node }}
           cache: npm
@@ -69,19 +99,23 @@ jobs:
       # --legacy-peer-deps: chart.js@4 conflicts with an old plugin's peer
       # range, and the repository has always installed this way.
       - name: Install dependencies
+        if: needs.tested.outputs.skip != 'true'
         run: npm ci --legacy-peer-deps
 
       # setup:dev writes the git-ignored config/local.js and config/models.js.
       # Its localhost defaults match the two service containers above.
       - name: Configure (dev setup)
+        if: needs.tested.outputs.skip != 'true'
         run: npm run setup:dev
 
       - name: npm test
+        if: needs.tested.outputs.skip != 'true'
         run: npm test
 
       # The asset build that `npm start` runs. It failed on every Node version
       # for months before anyone noticed (issue #115), because nothing ran it.
       - name: Production asset build
+        if: needs.tested.outputs.skip != 'true'
         run: npx grunt prod
 
       # The real installer from an answers file, then a production lift, a
@@ -89,6 +123,7 @@ jobs:
       # never ran the installer before, and chalk 6 broke it with every
       # check green (PR #141). It puts back the config that setup:dev wrote.
       - name: Installer smoke test
+        if: needs.tested.outputs.skip != 'true'
         run: npm run test:install
 
   # `npm test` never builds or loads the UI, so a UI dependency bump can break
@@ -99,6 +134,8 @@ jobs:
   # job; change both together.
   ui:
     name: ui smoke (Node 22)
+    needs: tested
+    if: ${{ !cancelled() && needs.tested.outputs.skip != 'true' }}
     runs-on: ubuntu-latest
     # See the `test` job. A normal run takes about 1 minute.
     timeout-minutes: 15
@@ -175,6 +212,8 @@ jobs:
   # Service containers need Linux, so MongoDB and Redis run natively instead.
   windows:
     name: tests (Windows, Node 22)
+    needs: tested
+    if: ${{ !cancelled() && needs.tested.outputs.skip != 'true' }}
     runs-on: windows-latest
     # See the `test` job. A normal run takes about 4 minutes.
     timeout-minutes: 30
